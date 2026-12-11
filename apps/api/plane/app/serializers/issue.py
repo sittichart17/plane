@@ -115,6 +115,10 @@ class IssueCreateSerializer(BaseSerializer):
             "deleted_at",
             "archived_at",
             "sequence_id",
+            # Written only through state_id and parent_id: the raw fields would override those aliases
+            # (e.g. {"state": null} undoing the triage state the intake view forces)
+            "state",
+            "parent",
         ]
 
     def get_fields(self):
@@ -336,7 +340,7 @@ class IssueCreateSerializer(BaseSerializer):
             except IntegrityError:
                 pass
 
-        # Time updation occues even when other related models are updated
+        # Time updation occurs even when other related models are updated
         instance.updated_at = timezone.now()
         return super().update(instance, validated_data)
 
